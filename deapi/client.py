@@ -2901,6 +2901,30 @@ class Client:
         with self.eventMutex:
             return self.getEventEnabled
 
+    def get_progress(self):
+        """
+        Retrieve the current progress of an ongoing acquisition from the server.
+
+        Returns
+        -------
+        tuple
+            A tuple containing:
+            - progressFraction (float): The progress percentage of the ongoing acquisition.
+            - progressIndex (int): The current index of the ongoing acquisition.
+        """
+        command = self._addSingleCommand(self.GET_PROGRESS, None, None)
+        response = self._sendCommand(command)
+
+        progressFraction = 0.0
+        progressIndex = 0
+        if response != False:
+            values = self.__getParameters(response.acknowledge[0])
+            if type(values) is list:
+                progressFraction = values[0]
+                progressIndex = values[1]
+
+        return progressFraction, progressIndex
+
     # private methods
 
     def __del__(self):
@@ -3237,6 +3261,7 @@ class Client:
     GetEvent = get_event
     DisableGetEvent = disable_get_event
     IsGetEventEnabled = is_get_event_enabled
+    GetProgress = get_progress
 
     # method setProperty was renamed to SetProperty. please use SetProperty
     setProperty = SetProperty
@@ -3301,6 +3326,7 @@ class Client:
     GET_VIRTUAL_IMAGE = 42
     GET_CLIENT_READ_ONLY = 43
     GET_GPU_FRAMES = 44
+    GET_PROGRESS = 45
 
 
 MMF_DATA_HEADER_SIZE = 24
